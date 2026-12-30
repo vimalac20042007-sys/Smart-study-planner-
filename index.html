@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Student Study Planner</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eaf4ff;
+    margin: 0;
+    padding: 20px;
+    color: #263858;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 22px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #cbdcf0;
+}
+
+h1 {
+    text-align: center;
+    color: #3867b5;
+    font-size: 27px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+}
+
+h3 {
+    color: #3867b5;
+    margin-top: 28px;
+}
+
+input, button {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+input {
+    border: 1px solid #cbd5e1;
+    background: #f8fbff;
+}
+
+button {
+    border: none;
+    background: #477bd1;
+    color: white;
+    font-weight: bold;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+.task {
+    background: #edf5ff;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 12px;
+    border-left: 5px solid #477bd1;
+}
+
+.task p {
+    overflow-wrap: anywhere;
+}
+
+.task button {
+    margin-top: 8px;
+}
+
+.delete {
+    background: #e36b75;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #78909c;
+}
+
+.footer {
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 Smart Study Planner</h1>
+
+<p class="subtitle">
+Plan your day and study smart!
+</p>
+
+<h3>✏️ Add Study Task</h3>
+
+<input type="text" id="subject"
+placeholder="Enter Subject">
+
+<input type="text" id="task"
+placeholder="Enter Study Task">
+
+<input type="date" id="date">
+
+<button onclick="addTask()">+ Add Task</button>
+
+<h3>📖 My Study Tasks</h3>
+
+<div id="list"></div>
+
+<p class="footer">
+Study Smart • Achieve More!
+</p>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("studyTasks", JSON.stringify(tasks));
+}
+
+function displayTasks() {
+
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    tasks.forEach(function(item, index) {
+
+        let card = document.createElement("div");
+        card.className = "task";
+
+        let details = document.createElement("p");
+        details.textContent =
+            item.subject + " - " +
+            item.task + " - " + item.date;
+
+        if(item.completed) {
+            details.className = "completed";
+        }
+
+        let complete = document.createElement("button");
+        complete.textContent =
+            item.completed ? "Completed ✓" : "Mark Completed";
+
+        complete.onclick = function() {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            displayTasks();
+        };
+
+        let remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete";
+
+        remove.onclick = function() {
+            tasks.splice(index, 1);
+            saveTasks();
+            displayTasks();
+        };
+
+        card.appendChild(details);
+        card.appendChild(complete);
+        card.appendChild(remove);
+
+        list.appendChild(card);
+    });
+}
+
+function addTask() {
+
+    let subject = document.getElementById("subject").value.trim();
+    let task = document.getElementById("task").value.trim();
+    let date = document.getElementById("date").value;
+
+    if(subject === "" || task === "" || date === "") {
+        alert("Please fill all details!");
+        return;
+    }
+
+    tasks.push({
+        subject: subject,
+        task: task,
+        date: date,
+        completed: false
+    });
+
+    saveTasks();
+    displayTasks();
+
+    document.getElementById("subject").value = "";
+    document.getElementById("task").value = "";
+    document.getElementById("date").value = "";
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
